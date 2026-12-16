@@ -1,0 +1,32 @@
+name: FloodVeya official Stage 1 audit
+on:
+  push:
+    branches: [audit/floodveya-stage1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out official checker at audited revision
+        uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: 329ed5c840fdba845880401ff4c1fe3394a7a8c9
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run official complete file and browser conformance
+        shell: bash
+        run: |
+          set -o pipefail
+          node conformance/check_site.mjs https://floodveya-agentic-desk.vercel.app/ 2>&1 | tee stage1-result.txt
+      - name: Save checker output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: floodveya-stage1-result
+          path: stage1-result.txt
